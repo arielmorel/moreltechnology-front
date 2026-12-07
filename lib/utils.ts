@@ -40,7 +40,8 @@ export function consumeOrigin(): string | null {
   return url
 }
 
-export function isMinioImage(src: string): boolean {
+export function isMinioImage(src: string | null | undefined): boolean {
+  if (!src) return false;
   return src.includes("localhost:9000") || src.includes("minio");
 }
 
