@@ -28,6 +28,20 @@ function setCachedProductDetail(key: string, product: Product): void {
   productDetailCache.set(key, { product, timestamp: Date.now() });
 }
 
+const PLACEHOLDER_IMAGE = "/images/placeholder-laptop.png";
+
+/**
+ * Always returns at least one usable image URL. When the image server (MinIO) is
+ * down, the API returns `imageUrls: [null, ...]` and `imageUrl: null`; passing those
+ * through crashed every page that renders a product card.
+ */
+function productImages(apiProduct: ApiProduct): string[] {
+  const isUrl = (u: unknown): u is string => typeof u === "string" && u.trim().length > 0;
+  const urls = (apiProduct.imageUrls ?? []).filter(isUrl);
+  if (urls.length > 0) return urls;
+  return [isUrl(apiProduct.imageUrl) ? apiProduct.imageUrl : PLACEHOLDER_IMAGE];
+}
+
 export const mapApiProductToProduct = (apiProduct: ApiProduct): Product => {
   const desc = apiProduct.description || "";
   const name = apiProduct.name.toLowerCase();
@@ -103,9 +117,7 @@ export const mapApiProductToProduct = (apiProduct: ApiProduct): Product => {
     originalPrice: originalPrice,
     prices: productPrices,
     condition: condition,
-    images: apiProduct.imageUrls && apiProduct.imageUrls.length > 0
-      ? apiProduct.imageUrls
-      : [apiProduct.imageUrl || "/images/placeholder-laptop.png"],
+    images: productImages(apiProduct),
     description: apiProduct.description || apiProduct.name,
     featured: apiProduct.pinned || false,
     pinned: apiProduct.pinned || false,
