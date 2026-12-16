@@ -5,13 +5,14 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { cn, consumeOrigin } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Moon, Sun, Home, ShoppingBag, Sparkles, CreditCard, Users, Phone, MapPin, BookOpen, ChevronDown, Search, MoreHorizontal, Flame } from "lucide-react";
+import { Menu, X, Moon, Sun, Home, ShoppingBag, Sparkles, CreditCard, Users, Phone, MapPin, BookOpen, ChevronDown, Search, MoreHorizontal, Flame, Gift } from "lucide-react";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useMounted } from "@/lib/use-mounted";
 import { isBlackFridayActive } from "@/lib/black-friday";
+import { isChristmasActive } from "@/lib/christmas";
 
 const CartSheet = dynamic(() => import("./cart-sheet").then(m => m.CartSheet), { ssr: false });
 const SearchDialog = dynamic(() => import("./search-dialog").then(m => m.SearchDialog), { ssr: false });
@@ -24,6 +25,10 @@ const navLinks = [
 ];
 
 const blackFridayLink = { name: "Black Friday", href: "/black-friday", icon: Flame };
+const christmasLink = { name: "Navidad", href: "/navidad", icon: Gift };
+
+// Seasonal links get the red highlight.
+const isSeasonalHref = (href: string) => href === "/black-friday" || href === "/navidad";
 
 const secondaryLinks = [
   { name: "Blog", href: "/blog", icon: BookOpen },
@@ -42,9 +47,11 @@ export function Navbar() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
-  const displayNavLinks = mounted && isBlackFridayActive()
-    ? [...navLinks, blackFridayLink]
-    : navLinks;
+  const displayNavLinks = [
+    ...navLinks,
+    ...(mounted && isBlackFridayActive() ? [blackFridayLink] : []),
+    ...(mounted && isChristmasActive() ? [christmasLink] : []),
+  ];
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sucursalOpen, setSucursalOpen] = useState(false);
@@ -153,7 +160,7 @@ export function Navbar() {
         <nav className="hidden md:flex items-center gap-1">
           {displayNavLinks.map((link) => {
             const isActive = mounted && pathname === link.href;
-            const isBlackFriday = link.href === "/black-friday";
+            const isBlackFriday = isSeasonalHref(link.href);
             return (
               <Link
                 key={link.href}
@@ -345,7 +352,7 @@ export function Navbar() {
               <nav className="flex flex-col gap-0.5">
                 {displayNavLinks.map((link) => {
                   const isActive = mounted && pathname === link.href;
-                  const isBlackFriday = link.href === "/black-friday";
+                  const isBlackFriday = isSeasonalHref(link.href);
                   return (
                     <Link
                       key={link.href}
