@@ -104,7 +104,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       { "@type": "ListItem", position: 1, name: "Inicio", item: "https://moreltechnologyrd.com" },
       { "@type": "ListItem", position: 2, name: "Blog", item: "https://moreltechnologyrd.com/blog" },
       ...(categoryInfo
-        ? [{ "@type": "ListItem" as const, position: 3 as const, name: categoryInfo.name, item: `https://moreltechnologyrd.com/blog?category=${categorySlug}` }]
+        ? [{ "@type": "ListItem" as const, position: 3 as const, name: categoryInfo.name, item: `https://moreltechnologyrd.com/blog/category/${categorySlug}` }]
         : []),
       {
         "@type": "ListItem" as const,
