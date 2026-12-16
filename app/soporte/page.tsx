@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { WhatsAppDropdown } from "@/components/whatsapp-dropdown";
 import { cn } from "@/lib/utils";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 const services = [
   {
@@ -124,6 +125,13 @@ export default function SoportePage() {
                   Ver Servicios
                 </Button>
               </div>
+
+              <p className="mt-5 text-sm text-muted-foreground">
+                También puedes escribirnos a{" "}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-primary hover:underline">
+                  {SUPPORT_EMAIL}
+                </a>
+              </p>
 
               {/* Stats */}
               <div className="flex flex-wrap gap-8 mt-12 pt-8 border-t border-border/50">

@@ -8,6 +8,7 @@ import { getProducts, PAGE_SIZE_DEFAULT } from "@/lib/api";
 import { branches } from "@/lib/data";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { StoreGallery } from "@/components/store-gallery";
+import { SALES_EMAIL } from "@/lib/contact";
 
 const branchData: Record<string, {
   title: string;
@@ -140,6 +141,7 @@ export default async function TiendaBranchPage({ params }: PageProps) {
     description: data.description,
     url: `https://moreltechnologyrd.com${data.canonical}`,
     telephone: data.schema.telephone,
+    email: SALES_EMAIL,
     address: {
       "@type": "PostalAddress",
       streetAddress: data.schema.streetAddress,
