@@ -56,6 +56,17 @@ const nextConfig: NextConfig = {
         destination: "https://moreltechnologyrd.com/:path*",
         permanent: true,
       },
+      // Merged duplicate blog posts: the old URLs 301 to the post that absorbed them.
+      {
+        source: "/blog/como-elegir-laptop-2026",
+        destination: "/blog/como-elegir-una-laptop",
+        permanent: true,
+      },
+      {
+        source: "/blog/mejores-laptops-para-programadores",
+        destination: "/blog/laptops-para-programadores-2026",
+        permanent: true,
+      },
       {
         source: "/garantia",
         destination: "/politicas/garantia",
