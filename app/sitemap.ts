@@ -6,7 +6,7 @@ import { getAllPosts } from "@/lib/blog";
 import { blogCategories } from "@/lib/data/blog-categories";
 import { homeCategories, needsCategories } from "@/lib/data";
 import { branches } from "@/lib/data/branches";
-import { BLACK_FRIDAY_BRANCH_LIST, BLACK_FRIDAY_CAMPAIGN } from "@/lib/black-friday";
+import { BLACK_FRIDAY_BRANCH_LIST, BLACK_FRIDAY_CAMPAIGN, getBlackFridayState } from "@/lib/black-friday";
 
 const baseUrl = "https://moreltechnologyrd.com";
 
@@ -69,11 +69,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // One Black Friday landing per branch (/black-friday, /black-friday/santiago).
+  // The landings stay live all year so they keep their ranking for the next campaign;
+  // once it has ended they are low priority and dated at the campaign's end.
+  const blackFridayEnded = getBlackFridayState() === "ended";
   const blackFridayPages: MetadataRoute.Sitemap = BLACK_FRIDAY_BRANCH_LIST.map((branch) => ({
     url: `${baseUrl}${branch.path}`,
-    lastModified: new Date(BLACK_FRIDAY_CAMPAIGN.startIso),
-    changeFrequency: "daily",
-    priority: 0.9,
+    lastModified: new Date(blackFridayEnded ? BLACK_FRIDAY_CAMPAIGN.endIso : BLACK_FRIDAY_CAMPAIGN.startIso),
+    changeFrequency: blackFridayEnded ? "monthly" : "daily",
+    priority: blackFridayEnded ? 0.4 : 0.9,
   }));
 
   const landingPages: MetadataRoute.Sitemap = [

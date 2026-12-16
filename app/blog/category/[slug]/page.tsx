@@ -57,7 +57,7 @@ export default async function BlogCategoryPage({ params }: PageProps) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Inicio", item: "https://moreltechnologyrd.com" },
       { "@type": "ListItem", position: 2, name: "Blog", item: "https://moreltechnologyrd.com/blog" },
-      { "@type": "ListItem", position: 3, name: category.name, item: `https://moreltechnologyrd.com/blog?category=${slug}` },
+      { "@type": "ListItem", position: 3, name: category.name, item: `https://moreltechnologyrd.com/blog/category/${slug}` },
     ],
   };
 

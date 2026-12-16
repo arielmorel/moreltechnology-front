@@ -19,8 +19,8 @@ const brands: Record<string, {
 }> = {
   lenovo: {
     name: "Lenovo",
-    title: "Laptops Lenovo en República Dominicana | Morel Technology",
-    description: "Compra laptops Lenovo en RD. ThinkPad, IdeaPad, Legion y más. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "Laptops Lenovo ThinkPad en RD | Morel Technology",
+    description: "Laptops Lenovo nuevas y usadas en RD: ThinkPad, IdeaPad y Legion. Garantía escrita de 6 a 12 meses, financiamiento y envío a todo el país.",
     longDescription: "Lenovo es una de las marcas líderes en tecnología a nivel mundial, reconocida por la durabilidad y rendimiento de sus equipos. En Morel Technology ofrecemos una amplia gama de laptops Lenovo para cada necesidad: desde la serie ThinkPad para profesionales, hasta la serie Legion para gaming.",
     faqs: [
       { q: "¿Qué series de Lenovo tienen?", a: "Trabajamos con ThinkPad (profesional), IdeaPad (uso general), Legion (gaming) y Yoga (convertibles). Cada serie está diseñada para un perfil de usuario específico." },
@@ -30,8 +30,8 @@ const brands: Record<string, {
   },
   dell: {
     name: "Dell",
-    title: "Laptops Dell en República Dominicana | Morel Technology",
-    description: "Compra laptops Dell en RD. Inspiron, XPS, Latitude, Alienware. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "Laptops Dell Latitude y XPS en RD | Morel Technology",
+    description: "Laptops Dell nuevas y usadas en RD: Latitude, XPS, Inspiron y Alienware. Garantía escrita, financiamiento y envío. Tiendas en Santo Domingo y Santiago.",
     longDescription: "Dell es sinónimo de innovación y calidad en el mundo de las computadoras. En Morel Technology encontrarás las mejores laptops Dell para trabajo, diseño y gaming. La serie XPS es ideal para profesionales creativos, mientras que Alienware ofrece el máximo rendimiento gaming.",
     faqs: [
       { q: "¿Cuál es la mejor laptop Dell para trabajo?", a: "La serie Dell XPS es la preferida por profesionales por su pantalla InfinityEdge, ligereza y potencia. La serie Latitude es ideal para empresas." },
@@ -41,8 +41,8 @@ const brands: Record<string, {
   },
   hp: {
     name: "HP",
-    title: "Laptops HP en República Dominicana | Morel Technology",
-    description: "Compra laptops HP en RD. Spectre, Envy, Pavilion, Omen. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "Laptops HP ZBook y Pavilion en RD | Morel Technology",
+    description: "Laptops HP nuevas y usadas en RD: ZBook, Pavilion, Envy y Omen. Garantía escrita de 6 a 12 meses, financiamiento y envío a todo el país.",
     longDescription: "HP (Hewlett-Packard) ofrece una de las líneas de laptops más completas del mercado. En Morel Technology tenemos laptops HP para todos los presupuestos y necesidades, desde la serie Pavilion para uso diario hasta la serie Omen para gaming de alta gama.",
     faqs: [
       { q: "¿HP es buena marca de laptops?", a: "HP es una de las marcas más confiables del mundo. Ofrece desde opciones económicas hasta equipos de alta gama con excelente relación calidad-precio." },
@@ -52,8 +52,8 @@ const brands: Record<string, {
   },
   apple: {
     name: "Apple",
-    title: "MacBooks en República Dominicana | Morel Technology",
-    description: "Compra MacBook Air y MacBook Pro en RD. Chips M1, M2, M3. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "MacBook Air y MacBook Pro en RD | Morel Technology",
+    description: "MacBook Air y MacBook Pro en RD con chips M1, M2 y M3. Garantía escrita, financiamiento y envío a todo el país desde Santo Domingo y Santiago.",
     longDescription: "Los MacBook de Apple son la preferida de profesionales creativos, programadores y diseñadores. En Morel Technology ofrecemos MacBook Air y MacBook Pro con los últimos chips Apple Silicon (M1, M2, M3) a precios competitivos en República Dominicana.",
     faqs: [
       { q: "¿MacBook Air o MacBook Pro?", a: "El MacBook Air es ideal para uso general y portabilidad. El MacBook Pro es para profesionales que necesitan más potencia para edición de video, 3D o desarrollo pesado." },
@@ -63,8 +63,8 @@ const brands: Record<string, {
   },
   asus: {
     name: "ASUS",
-    title: "Laptops ASUS en República Dominicana | Morel Technology",
-    description: "Compra laptops ASUS en RD. ROG, ZenBook, Vivobook, TUF Gaming. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "Laptops ASUS TUF, ROG y Zenbook en RD | Morel Technology",
+    description: "Laptops ASUS nuevas en RD: TUF Gaming, ROG, Zenbook y Vivobook. Garantía escrita, financiamiento y envío a todo el país. Atención por WhatsApp.",
     longDescription: "ASUS es una marca taiwanesa reconocida por la innovación en tecnología gaming y productividad. En Morel Technology encontrarás laptops ASUS ROG para gaming extremo, ZenBook para profesionales y Vivobook para uso diario.",
     faqs: [
       { q: "¿Qué es ASUS ROG?", a: "ASUS ROG (Republic of Gamers) es la línea gaming premium de ASUS, con los mejores componentes y diseños agresivos para gamers exigentes." },
@@ -74,8 +74,8 @@ const brands: Record<string, {
   },
   acer: {
     name: "Acer",
-    title: "Laptops Acer en República Dominicana | Morel Technology",
-    description: "Compra laptops Acer en RD. Predator, Nitro, Aspire, Swift. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "Laptops Acer Aspire y Nitro en RD | Morel Technology",
+    description: "Laptops Acer en RD: Aspire, Nitro, Predator y Swift. Garantía escrita, financiamiento y envío a todo el país. Tiendas en Santo Domingo y Santiago.",
     longDescription: "Acer ofrece laptops para todos los presupuestos, desde la serie Predator para gaming de alta gama hasta la serie Aspire para uso diario. En Morel Technology tenemos las mejores laptops Acer con garantía local.",
     faqs: [
       { q: "¿Acer Predator es buena para gaming?", a: "Sí, la serie Predator es la línea gaming premium de Acer, con componentes de alto rendimiento y sistemas de enfriamiento avanzados." },
@@ -107,8 +107,8 @@ const categories: Record<string, {
 }> = {
   gaming: {
     name: "Gaming",
-    title: "Laptops Gaming en República Dominicana | Morel Technology",
-    description: "Compra las mejores laptops gaming en RD. ASUS ROG, Razer, Alienware y más. Garantía certificada, financiamiento y envío a todo el país.",
+    title: "Laptops Gaming en RD: RTX, ASUS TUF y ROG | Morel Technology",
+    description: "Laptops gaming nuevas y usadas en RD con GPU RTX, ASUS TUF, ROG y más. Garantía escrita, financiamiento y envío. Tiendas en Santo Domingo y Santiago.",
     longDescription: "El mundo del gaming ha evolucionado y hoy en día, una laptop gaming en República Dominicana no es solo para jugar; es una estación de trabajo móvil para creadores de contenido, ingenieros y arquitectos. La potencia de procesamiento que ofrecen marcas como ASUS ROG, Razer y Dell Alienware supera a muchas computadoras de escritorio tradicionales.",
     tags: ["gamer", "gaming"],
     faqs: [
@@ -119,8 +119,8 @@ const categories: Record<string, {
   },
   programacion: {
     name: "Programación",
-    title: "Laptops para Programar en República Dominicana | Morel Technology",
-    description: "Laptops para desarrollo de software en RD. 16GB+ RAM, procesadores potentes. Docker, VS Code y más.",
+    title: "Laptops para Programar en RD, 16GB+ RAM | Morel Technology",
+    description: "Laptops para programadores en RD con 16GB o más de RAM y SSD, listas para Docker y VS Code. Garantía escrita, financiamiento y envío a todo el país.",
     longDescription: "Sabemos que como desarrollador, tu laptop no es un gasto, es tu herramienta de producción. Encuentra equipos que soporten Docker, VS Code y compilación pesada sin despeinarse. En Morel Technology tenemos las mejores laptops para programar en RD con garantía local.",
     tags: ["programacion", "developer"],
     faqs: [
@@ -131,8 +131,8 @@ const categories: Record<string, {
   },
   estudiantes: {
     name: "Estudiantes",
-    title: "Laptops para Estudiantes en República Dominicana | Morel Technology",
-    description: "Laptops económicas para estudiantes en RD. Garantía, financiamiento y envío a todo el país.",
+    title: "Laptops para Estudiantes desde RD$15,000 | Morel Technology",
+    description: "Laptops para estudiantes en RD de RD$15,000 a RD$35,000: ligeras, con SSD y buena batería. Garantía escrita, financiamiento y envío a todo el país.",
     longDescription: "En Morel Technology sabemos que un estudiante necesita una laptop confiable sin romper el presupuesto. Ofrecemos laptops para estudiantes en RD que combinan portabilidad, batería duradera y rendimiento suficiente para tareas académicas, investigaciones y proyectos.",
     tags: ["estudiantes", "estudio"],
     faqs: [
@@ -143,8 +143,8 @@ const categories: Record<string, {
   },
   diseno: {
     name: "Diseño y Arquitectura",
-    title: "Laptops para Diseño y Arquitectura en República Dominicana | Morel Technology",
-    description: "Laptops para diseño gráfico, arquitectura y edición en RD. Pantallas de alta calidad y GPU potente.",
+    title: "Laptops para Diseño y Arquitectura en RD | Morel Technology",
+    description: "Laptops para diseño gráfico, AutoCAD, Revit y edición en RD. Pantallas de buen color y GPU potente. Garantía escrita, financiamiento y envío nacional.",
     longDescription: "Los diseñadores gráficos, arquitectos y creadores de contenido necesitan laptops con pantallas de color preciso y tarjetas gráficas potentes para ejecutar Adobe Creative Suite, AutoCAD, Revit y Blender sin problemas. En Morel Technology tenemos las mejores laptops para diseño en RD.",
     tags: ["diseno", "arquitectura", "diseño"],
     productTags: ["gamer", "arquitectura"],
@@ -156,8 +156,8 @@ const categories: Record<string, {
   },
   oficina: {
     name: "Oficina",
-    title: "Laptops de Oficina en República Dominicana | Morel Technology",
-    description: "Laptops para trabajo de oficina en RD. Excelente batería, portabilidad y rendimiento para productividad.",
+    title: "Laptops para Oficina y Trabajo en RD | Morel Technology",
+    description: "Laptops de oficina en RD: Dell Latitude, ThinkPad y más, con buena batería y rendimiento para Excel y multitarea. Garantía escrita y financiamiento.",
     longDescription: "Para el día a día en la oficina, necesitas una laptop que combine portabilidad, batería duradera y rendimiento suficiente para multitarea con Excel, Word, PowerPoint y navegadores. En Morel Technology ofrecemos laptops de oficina en RD con garantía local.",
     tags: ["oficina", "productividad", "trabajo"],
     faqs: [
