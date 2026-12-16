@@ -249,7 +249,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 className="h-9 px-2.5"
               />
               <Link
-                href="/catalogo?categoria=gaming"
+                href="/laptops"
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 <ShoppingBag className="w-4 h-4" />
