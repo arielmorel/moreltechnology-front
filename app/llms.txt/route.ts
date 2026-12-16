@@ -1,4 +1,5 @@
 import { getAllPosts } from "@/lib/blog";
+import { SALES_EMAIL, SUPPORT_EMAIL } from "@/lib/contact";
 
 const SITE = "https://moreltechnologyrd.com";
 
@@ -27,6 +28,7 @@ export async function GET() {
 - Envíos: a todas las provincias por MetroPac, Caribe Pack y BM Cargo; delivery por motorizado en Santo Domingo y Santiago.
 - Devoluciones: no se realizan devoluciones de dinero; los problemas se gestionan bajo garantía.
 - Horario de ambas sucursales: lunes a sábado, 9:00 AM a 7:00 PM.
+- Correo de ventas: ${SALES_EMAIL}. Correo de soporte técnico: ${SUPPORT_EMAIL}.
 
 ## Sucursales
 

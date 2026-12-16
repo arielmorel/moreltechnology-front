@@ -4,6 +4,7 @@ import { Facebook, Instagram, TikTok, GoogleMaps } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { WhatsAppDropdown } from "@/components/whatsapp-dropdown";
 import { Metadata } from "next";
+import { SALES_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Contacto - Morel Technology República Dominicana",
@@ -134,7 +135,7 @@ export default function ContactoPage() {
             <div className="space-y-6">
               <div className="p-6 bg-background rounded-2xl border border-border/50">
                 <p className="text-sm font-bold uppercase tracking-widest text-primary mb-1">Correo Central</p>
-                <p className="text-xl font-semibold">moreltechnology@gmail.com</p>
+                <p className="text-xl font-semibold"><a href={`mailto:${SALES_EMAIL}`} className="hover:text-primary transition-colors">{SALES_EMAIL}</a></p>
               </div>
 
               <div className="p-6 bg-background rounded-2xl border border-border/50">

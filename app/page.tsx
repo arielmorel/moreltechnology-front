@@ -7,6 +7,7 @@ import { getBlackFridayState } from "@/lib/black-friday";
 import { HomeSeoIntro } from "@/components/home-seo-intro";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
+import { SALES_EMAIL, SUPPORT_EMAIL } from "@/lib/contact";
 
 // Re-render at most every 30 minutes so offers, prices and the campaign banner stay
 // current (without this the home was prerendered once per deploy and cached for a year).
@@ -64,7 +65,10 @@ const organizationSchema = {
       url: SITE,
       logo: `${SITE}/logo/moreltechnology.png`,
       description: "Tienda de laptops nuevas y usadas certificadas en República Dominicana, con garantía por escrito.",
+      email: SALES_EMAIL,
       contactPoint: [
+        { "@type": "ContactPoint", email: SALES_EMAIL, contactType: "sales", areaServed: "DO", availableLanguage: "Spanish" },
+        { "@type": "ContactPoint", email: SUPPORT_EMAIL, contactType: "technical support", areaServed: "DO", availableLanguage: "Spanish" },
         { "@type": "ContactPoint", telephone: "+1-809-617-5517", contactType: "customer service", areaServed: "DO", availableLanguage: "Spanish" },
         { "@type": "ContactPoint", telephone: "+1-809-421-5517", contactType: "customer service", areaServed: "DO", availableLanguage: "Spanish" },
       ],
