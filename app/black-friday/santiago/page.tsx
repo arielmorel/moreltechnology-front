@@ -10,7 +10,10 @@ const BRANCH = BLACK_FRIDAY_BRANCHES.santiago;
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = blackFridayMetadata(BRANCH);
+// A function (not a const) so the title follows the campaign state on every request.
+export function generateMetadata(): Metadata {
+  return blackFridayMetadata(BRANCH);
+}
 
 export default function BlackFridaySantiagoPage() {
   return <BlackFridayLanding branch={BRANCH} />;

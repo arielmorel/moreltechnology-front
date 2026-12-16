@@ -69,12 +69,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // One Black Friday landing per branch (/black-friday, /black-friday/santiago).
-  // Only while the campaign is upcoming/active: after it ends the landings are stale.
-  const blackFridayPages: MetadataRoute.Sitemap = (getBlackFridayState() === "ended" ? [] : BLACK_FRIDAY_BRANCH_LIST).map((branch) => ({
+  // The landings stay live all year so they keep their ranking for the next campaign;
+  // once it has ended they are low priority and dated at the campaign's end.
+  const blackFridayEnded = getBlackFridayState() === "ended";
+  const blackFridayPages: MetadataRoute.Sitemap = BLACK_FRIDAY_BRANCH_LIST.map((branch) => ({
     url: `${baseUrl}${branch.path}`,
-    lastModified: new Date(BLACK_FRIDAY_CAMPAIGN.startIso),
-    changeFrequency: "daily",
-    priority: 0.9,
+    lastModified: new Date(blackFridayEnded ? BLACK_FRIDAY_CAMPAIGN.endIso : BLACK_FRIDAY_CAMPAIGN.startIso),
+    changeFrequency: blackFridayEnded ? "monthly" : "daily",
+    priority: blackFridayEnded ? 0.4 : 0.9,
   }));
 
   const landingPages: MetadataRoute.Sitemap = [

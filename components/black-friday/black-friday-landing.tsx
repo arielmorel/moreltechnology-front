@@ -70,9 +70,20 @@ export function blackFridayMetadata(branch: BlackFridayBranch): Metadata {
       ? "Laptops en oferta para Black Friday 2026 en República Dominicana. Garantía local, financiamiento y envío a todo el país."
       : `Laptops en oferta para Black Friday 2026 en ${branch.region}. Garantía local, financiamiento y envío a todo el país.`;
 
+  // After the campaign the URL stays live (it keeps its ranking for next year), but the
+  // snippet must not promise offers that no longer exist.
+  const ended = getBlackFridayState() === "ended";
+  const place = branch.branchId === "moreltechnology" ? "en RD" : `en ${branch.city}`;
+  const title = ended
+    ? `Black Friday 2026 ${place} terminó | Morel Technology`
+    : branch.title;
+  const description = ended
+    ? "El Black Friday 2026 ya terminó. Mira las ofertas de laptops vigentes en Morel Technology, con garantía escrita, financiamiento y envío a todo el país."
+    : branch.description;
+
   return {
-    title: branch.title,
-    description: branch.description,
+    title,
+    description,
     keywords: [...branch.keywords],
     alternates: {
       canonical: branch.path,
@@ -81,14 +92,14 @@ export function blackFridayMetadata(branch: BlackFridayBranch): Metadata {
       type: "website",
       locale: "es_DO",
       url: `${SITE_URL}${branch.path}`,
-      title: branch.title,
-      description: shareDescription,
+      title,
+      description: ended ? description : shareDescription,
       siteName: "Morel Technology",
     },
     twitter: {
       card: "summary_large_image",
-      title: branch.title,
-      description: shareDescription,
+      title,
+      description: ended ? description : shareDescription,
     },
   };
 }
@@ -514,7 +525,7 @@ export async function BlackFridayLanding({ branch }: { branch: BlackFridayBranch
               <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
                 {state === "upcoming"
                   ? "Estamos preparando una selección de laptops con precios especiales para Black Friday 2026. Mientras tanto, puedes explorar el catálogo disponible."
-                  : "Gracias por participar en Black Friday 2026. Explora las ofertas vigentes y el catálogo de laptops disponibles."}
+                  : `Black Friday 2026 se celebró del ${BLACK_FRIDAY_CAMPAIGN.startLabel} al ${BLACK_FRIDAY_CAMPAIGN.endLabel}, y los precios de la campaña ya no aplican. Seguimos con ofertas vigentes y un catálogo de laptops nuevas y usadas con garantía escrita, financiamiento y envío a todo el país.`}
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Link
