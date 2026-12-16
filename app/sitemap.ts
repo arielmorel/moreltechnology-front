@@ -6,6 +6,7 @@ import { getAllPosts } from "@/lib/blog";
 import { blogCategories } from "@/lib/data/blog-categories";
 import { homeCategories, needsCategories } from "@/lib/data";
 import { branches } from "@/lib/data/branches";
+import { CHRISTMAS_CAMPAIGN, getChristmasState } from "@/lib/christmas";
 import { BLACK_FRIDAY_BRANCH_LIST, BLACK_FRIDAY_CAMPAIGN, getBlackFridayState } from "@/lib/black-friday";
 
 const baseUrl = "https://moreltechnologyrd.com";
@@ -79,6 +80,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: blackFridayEnded ? 0.4 : 0.9,
   }));
 
+  // Christmas / New Year landing: same idea, stays listed (lower priority) once it ends.
+  const christmasEnded = getChristmasState() === "ended";
+  const christmasPage: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}${CHRISTMAS_CAMPAIGN.slug}`,
+      lastModified: new Date(christmasEnded ? CHRISTMAS_CAMPAIGN.endIso : CHRISTMAS_CAMPAIGN.startIso),
+      changeFrequency: christmasEnded ? "monthly" : "daily",
+      priority: christmasEnded ? 0.4 : 0.9,
+    },
+  ];
+
   const landingPages: MetadataRoute.Sitemap = [
     ...useLandingPaths,
     ...brands.map((brand) => `/laptops/${brand}`),
@@ -127,6 +139,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...blackFridayPages,
+    ...christmasPage,
     ...landingPages,
     ...blogPages,
     ...blogCategoryPages,
