@@ -233,11 +233,11 @@ export default function ProductDetailClient({
           channel) + cart. Padding respects the iPhone home indicator. */}
       <div className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg md:hidden">
         {product.quantity === 0 ? (
-          <NotifyWhenAvailable productId={product.id} productName={product.name} />
+          <NotifyWhenAvailable productId={product.id} productName={product.name} branch={branch} />
         ) : (
           <div className="flex items-center gap-2">
             <div className="flex flex-col min-w-0 shrink-0">
-              <span className="text-lg font-extrabold text-foreground leading-tight whitespace-nowrap">
+              <span className="text-lg font-extrabold text-primary leading-tight whitespace-nowrap">
                 RD$ {currentDisplayPrice.toLocaleString("es-DO")}
               </span>
               <span className="text-[11px] font-medium text-emerald-600 leading-tight">

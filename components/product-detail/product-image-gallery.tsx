@@ -61,7 +61,7 @@ export function ProductImageGallery({
       {/* Main Image Container */}
       <div className="group relative">
         <div
-          className="relative aspect-[4/3] cursor-zoom-in rounded-2xl overflow-hidden touch-pan-y"
+          className="relative aspect-[4/3] cursor-zoom-in rounded-2xl overflow-hidden touch-pan-y bg-muted"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
@@ -254,33 +254,9 @@ export function ProductImageGallery({
       </Dialog>
       */}
 
-      {/* Mobile: dots instead of thumbnails (swipe changes the photo) to save vertical space */}
+      {/* Thumbnails (all sizes; the dots inside the photo cover quick swiping) */}
       {product.images.length > 1 && (
-        <div className="flex md:hidden justify-center gap-1" role="tablist" aria-label="Fotos del producto">
-          {product.images.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              role="tab"
-              aria-selected={activeImage === idx}
-              aria-label={`Foto ${idx + 1} de ${product.images.length}`}
-              onClick={() => handleImageChange(idx)}
-              className="p-1.5"
-            >
-              <span
-                className={cn(
-                  "block h-1.5 rounded-full transition-all duration-200",
-                  activeImage === idx ? "w-5 bg-foreground" : "w-1.5 bg-muted-foreground/40"
-                )}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Thumbnails (desktop) */}
-      {product.images.length > 1 && (
-        <div className="hidden md:flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide px-1 pt-1">
           {product.images.map((img, idx) => (
             <button
               key={idx}
@@ -288,7 +264,7 @@ export function ProductImageGallery({
               className={cn(
                 "relative w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden flex-shrink-0 bg-card transition-all duration-200",
                 activeImage === idx
-                  ? "ring-2 ring-slate-900 ring-offset-2 opacity-100"
+                  ? "ring-2 ring-primary ring-offset-2 opacity-100"
                   : "opacity-70 hover:opacity-100 border border-border"
               )}
             >

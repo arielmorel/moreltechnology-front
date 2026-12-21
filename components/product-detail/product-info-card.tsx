@@ -160,6 +160,11 @@ export function ProductInfoCard({
           {specSummary && (
             <p className="text-sm text-muted-foreground leading-snug">{specSummary}</p>
           )}
+          {(selectedVariant?.sku || product.sku) && (
+            <p className="text-xs text-muted-foreground">
+              SKU: <span className="font-mono font-medium text-foreground">{selectedVariant?.sku || product.sku}</span>
+            </p>
+          )}
         </div>
 
         {/* Variant Selector */}
@@ -188,7 +193,7 @@ export function ProductInfoCard({
                     className={cn(
                       "flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium border transition-all duration-200 active:scale-[0.98]",
                       isSelected
-                        ? "bg-slate-900 text-white border-slate-900 shadow-md"
+                        ? "bg-primary text-primary-foreground border-primary shadow-md"
                         : "bg-card text-muted-foreground border-border hover:border-border hover:bg-muted"
                     )}
                   >
@@ -220,7 +225,7 @@ export function ProductInfoCard({
               <div key={p.currency} className="flex items-center gap-3 flex-wrap">
                 <span className={cn(
                   "font-extrabold whitespace-nowrap",
-                  p.currency === "USD" ? "text-lg text-muted-foreground" : "text-3xl text-foreground",
+                  p.currency === "USD" ? "text-lg text-muted-foreground" : "text-3xl text-primary",
                 )}>
                   {symbol} {displayPrice.toLocaleString("es-DO")}
                 </span>
@@ -277,9 +282,9 @@ export function ProductInfoCard({
           <h3 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Especificaciones</h3>
           <div className="grid grid-cols-2 gap-2.5">
             {displayProcessor && (
-              <div className="flex items-center gap-2.5 bg-muted rounded-xl p-3 border border-border">
-                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm">
-                  <Cpu className="w-4 h-4 text-muted-foreground" />
+              <div className="flex items-center gap-2.5 bg-primary/5 rounded-xl p-3 border border-primary/15">
+                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm text-primary">
+                  <Cpu className="w-4 h-4 text-primary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[9px] text-muted-foreground uppercase font-bold leading-none mb-0.5">CPU</p>
@@ -288,9 +293,9 @@ export function ProductInfoCard({
               </div>
             )}
             {displayRam && (
-              <div className="flex items-center gap-2.5 bg-muted rounded-xl p-3 border border-border">
-                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm">
-                  <MemoryStick className="w-4 h-4 text-muted-foreground" />
+              <div className="flex items-center gap-2.5 bg-primary/5 rounded-xl p-3 border border-primary/15">
+                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm text-primary">
+                  <MemoryStick className="w-4 h-4 text-primary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[9px] text-muted-foreground uppercase font-bold leading-none mb-0.5">RAM</p>
@@ -299,9 +304,9 @@ export function ProductInfoCard({
               </div>
             )}
             {displaySsd && (
-              <div className="flex items-center gap-2.5 bg-muted rounded-xl p-3 border border-border">
-                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm">
-                  <HardDrive className="w-4 h-4 text-muted-foreground" />
+              <div className="flex items-center gap-2.5 bg-primary/5 rounded-xl p-3 border border-primary/15">
+                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm text-primary">
+                  <HardDrive className="w-4 h-4 text-primary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[9px] text-muted-foreground uppercase font-bold leading-none mb-0.5">SSD</p>
@@ -310,9 +315,9 @@ export function ProductInfoCard({
               </div>
             )}
             {displayGpu && (
-              <div className="flex items-center gap-2.5 bg-muted rounded-xl p-3 border border-border">
-                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm">
-                  <Gamepad2 className="w-4 h-4 text-muted-foreground" />
+              <div className="flex items-center gap-2.5 bg-primary/5 rounded-xl p-3 border border-primary/15">
+                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm text-primary">
+                  <Gamepad2 className="w-4 h-4 text-primary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[9px] text-muted-foreground uppercase font-bold leading-none mb-0.5">GPU</p>
@@ -321,9 +326,9 @@ export function ProductInfoCard({
               </div>
             )}
             {displayScreenSize && (
-              <div className="flex items-center gap-2.5 bg-muted rounded-xl p-3 border border-border">
-                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm">
-                  <Monitor className="w-4 h-4 text-muted-foreground" />
+              <div className="flex items-center gap-2.5 bg-primary/5 rounded-xl p-3 border border-primary/15">
+                <div className="flex items-center justify-center w-8 h-8 bg-card rounded-lg shadow-sm text-primary">
+                  <Monitor className="w-4 h-4 text-primary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[9px] text-muted-foreground uppercase font-bold leading-none mb-0.5">PANTALLA</p>
@@ -351,13 +356,13 @@ export function ProductInfoCard({
         {/* Desktop Buttons */}
         <div className="hidden md:flex flex-col gap-3">
           {product.quantity === 0 ? (
-            <NotifyWhenAvailable productId={product.id} productName={product.name} />
+            <NotifyWhenAvailable productId={product.id} productName={product.name} branch={branch} />
           ) : (
             <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={onAddToCart}
-                className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] active:shadow-md flex items-center justify-center gap-2 group"
+                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] active:shadow-md flex items-center justify-center gap-2 group"
               >
                 <ShoppingCart className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
                 Añadir al carrito

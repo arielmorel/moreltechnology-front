@@ -28,8 +28,7 @@ import { ProductFilters } from "@/components/product-filters";
 import { branches } from "@/lib/data";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CatalogTheme, SNOW_THEMES, getThemeColors, isCatalogTheme } from "@/lib/themes";
-import { Snowfall } from "@/components/snowfall";
+import { CatalogTheme, getThemeColors, isCatalogTheme } from "@/lib/themes";
 import { motion, type Variants } from "framer-motion";
 import { useTheme } from "next-themes";
 import { trackSearch } from "@/lib/analytics/events";
@@ -49,6 +48,20 @@ function matchesCategoryFilter(product: Product, categoryId: string): boolean {
   const target = categoryId.toLowerCase();
   const category = product.category.toLowerCase();
   return category === target || `${category}s` === target || category === target.replace(/s$/, "");
+}
+
+const OTHER_CATEGORY_ID = "otros";
+
+/** The `categories` entry (by id) a product belongs to, or "otros" when none matches. */
+function getCategoryGroupId(product: Product): string {
+  return categories.find(c => matchesCategoryFilter(product, c.id))?.id ?? OTHER_CATEGORY_ID;
+}
+
+/** Lower sorts first: in stock, then discounted, then the rest. */
+function recommendedRank(product: Product): number {
+  const inStock = product.quantity > 0 ? 0 : 2;
+  const onOffer = product.originalPrice && product.originalPrice > product.price ? 0 : 1;
+  return inStock + onOffer;
 }
 
 function getBranchLabel(branchId: string): string {
@@ -150,6 +163,8 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
   const [sortBy, setSortBy] = useState<SortFilter>(
     () => (searchParams.get("sort") as SortFilter) || "newest"
   );
+  // Grouped by category by default (like the old catalog); `?group=0` turns it off.
+  const [groupByCategory, setGroupByCategory] = useState(() => searchParams.get("group") !== "0");
 
   // Load theme from settings
   useEffect(() => {
@@ -183,8 +198,9 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
     }
     if (stockFilter !== "IN_STOCK") params.set("availability", stockFilter);
     if (sortBy !== "newest") params.set("sort", sortBy);
+    if (!groupByCategory) params.set("group", "0");
     return `${baseUrl}/catalogo/${branch}?${params.toString()}`;
-  }, [branch, debouncedSearch, selectedCategory, selectedBrand, selectedProcessor, selectedRam, selectedStorage, showOnlyOffers, selectedCondition, selectedTag, priceRange, stockFilter, sortBy]);
+  }, [branch, debouncedSearch, selectedCategory, selectedBrand, selectedProcessor, selectedRam, selectedStorage, showOnlyOffers, selectedCondition, selectedTag, priceRange, stockFilter, sortBy, groupByCategory]);
 
   const [isSharing, setIsSharing] = useState(false);
 
@@ -229,13 +245,14 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
     }
     if (stockFilter !== "IN_STOCK") params.set("availability", stockFilter);
     if (sortBy !== "newest") params.set("sort", sortBy);
+    if (!groupByCategory) params.set("group", "0");
     const queryString = params.toString();
     const newUrl = `/catalogo/${branch}${queryString ? `?${queryString}` : ""}`;
     const currentUrl = `${window.location.pathname}${window.location.search}`;
     if (newUrl !== currentUrl) {
       window.history.replaceState(null, "", newUrl);
     }
-  }, [debouncedSearch, selectedCategory, selectedBrand, selectedProcessor, selectedRam, selectedStorage, showOnlyOffers, selectedCondition, selectedTag, priceRange, stockFilter, sortBy, branch, router]);
+  }, [debouncedSearch, selectedCategory, selectedBrand, selectedProcessor, selectedRam, selectedStorage, showOnlyOffers, selectedCondition, selectedTag, priceRange, stockFilter, sortBy, groupByCategory, branch, router]);
 
   const trackedSearchRef = useRef("");
 
@@ -336,9 +353,64 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
       sorted.sort((a, b) => a.price - b.price);
     } else if (sortBy === "price_desc") {
       sorted.sort((a, b) => b.price - a.price);
+    } else {
+      // Recommended: available first, then offers, then the API order (Array.sort is stable).
+      sorted.sort((a, b) => recommendedRank(a) - recommendedRank(b));
     }
     return sorted;
   }, [filteredProducts, sortBy]);
+
+  // One section per category, in the order of the category list; the order inside each
+  // section is the selected sort. Empty sections are dropped.
+  const productGroups = useMemo(() => {
+    if (!groupByCategory) return null;
+    const buckets = new Map<string, Product[]>();
+    for (const product of sortedProducts) {
+      const id = getCategoryGroupId(product);
+      const bucket = buckets.get(id);
+      if (bucket) bucket.push(product);
+      else buckets.set(id, [product]);
+    }
+    const ordered = [...categories.map(c => c.id), OTHER_CATEGORY_ID]
+      .filter(id => buckets.has(id))
+      .map(id => ({
+        id,
+        name: categories.find(c => c.id === id)?.name ?? "Otros",
+        products: buckets.get(id)!,
+      }));
+    return ordered.length > 1 ? ordered : null;
+  }, [sortedProducts, groupByCategory]);
+
+  const renderProducts = (list: Product[], key: string) =>
+    viewMode === "list" ? (
+      <motion.div
+        key={`list-${key}`}
+        variants={productListVariants}
+        initial={false}
+        animate="show"
+        className="flex flex-col gap-5"
+      >
+        {list.map(product => (
+          <motion.div key={product.id} variants={productItemVariants}>
+            <ProductCard product={product} view="list" branch={branch} />
+          </motion.div>
+        ))}
+      </motion.div>
+    ) : (
+      <motion.div
+        key={`grid-${key}`}
+        variants={productListVariants}
+        initial={false}
+        animate="show"
+        className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"
+      >
+        {list.map(product => (
+          <motion.div key={product.id} variants={productItemVariants} className="h-full">
+            <ProductCard product={product} branch={branch} />
+          </motion.div>
+        ))}
+      </motion.div>
+    );
 
   const clearFilters = () => {
     setSearch("");
@@ -398,10 +470,11 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
       }
       if (stockFilter !== "IN_STOCK") params.set("availability", stockFilter);
       if (sortBy !== "newest") params.set("sort", sortBy);
+      if (!groupByCategory) params.set("group", "0");
       const queryString = params.toString();
       router.push(`/catalogo/${newBranch}${queryString ? `?${queryString}` : ""}`);
     }
-  }, [router, debouncedSearch, selectedCategory, selectedBrand, selectedProcessor, selectedRam, selectedStorage, showOnlyOffers, selectedCondition, selectedTag, priceRange, stockFilter, sortBy]);
+  }, [router, debouncedSearch, selectedCategory, selectedBrand, selectedProcessor, selectedRam, selectedStorage, showOnlyOffers, selectedCondition, selectedTag, priceRange, stockFilter, sortBy, groupByCategory]);
 
   return (
     <div 
@@ -414,7 +487,6 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
         )
       }}
     >
-      {SNOW_THEMES.includes(currentTheme) && <Snowfall />}
       <motion.div
         className="w-full px-4 md:px-6 lg:px-8 xl:px-10"
         variants={containerVariants}
@@ -636,6 +708,13 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
           </FilterChip>
 
           <FilterChip
+            active={groupByCategory}
+            onClick={() => setGroupByCategory(!groupByCategory)}
+          >
+            Por categoría
+          </FilterChip>
+
+          <FilterChip
             active={sortBy === "price_asc"}
             onClick={() => setSortBy(sortBy === "price_asc" ? "newest" : "price_asc")}
           >
@@ -756,34 +835,31 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
               </p>
             ) : sortedProducts.length > 0 ? (
               <>
-                {viewMode === "list" ? (
-                  <motion.div
-                    key={`list-${filtersKey}`}
-                    variants={productListVariants}
-                    initial={false}
-                    animate="show"
-                    className="flex flex-col gap-5"
-                  >
-                    {sortedProducts.map(product => (
-                      <motion.div key={product.id} variants={productItemVariants}>
-                        <ProductCard key={product.id} product={product} view="list" branch={branch} />
-                      </motion.div>
+                {productGroups ? (
+                  <div className="space-y-10">
+                    {productGroups.map(group => (
+                      <section key={group.id} aria-labelledby={`cat-${group.id}`}>
+                        <div className="flex items-baseline justify-between gap-3 mb-4 border-b border-border pb-2">
+                          <h2 id={`cat-${group.id}`} className="text-lg font-bold text-foreground">
+                            {group.name}
+                            <span className="ml-2 text-sm font-normal text-muted-foreground">({group.products.length})</span>
+                          </h2>
+                          {group.id !== OTHER_CATEGORY_ID && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCategory(group.id)}
+                              className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                            >
+                              Ver solo {group.name.toLowerCase()}
+                            </button>
+                          )}
+                        </div>
+                        {renderProducts(group.products, `${group.id}-${filtersKey}`)}
+                      </section>
                     ))}
-                  </motion.div>
+                  </div>
                 ) : (
-                  <motion.div
-                    key={`grid-${filtersKey}`}
-                    variants={productListVariants}
-                    initial={false}
-                    animate="show"
-                    className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"
-                  >
-                    {sortedProducts.map(product => (
-                      <motion.div key={product.id} variants={productItemVariants} className="h-full">
-                        <ProductCard key={product.id} product={product} branch={branch} />
-                      </motion.div>
-                    ))}
-                  </motion.div>
+                  renderProducts(sortedProducts, filtersKey)
                 )}
 
                 <p className="text-center text-xs text-muted-foreground pt-6 pb-2">
