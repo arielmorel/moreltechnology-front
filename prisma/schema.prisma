@@ -52,6 +52,9 @@ model StockNotification {
   // Referencia al producto en NovusBill
   productId     String
 
+  // Sucursal del catálogo donde se pidió (el id de producto puede variar por sucursal). Null = sucursal por defecto.
+  branch        String?
+
   // Datos del cliente
   customerName  String?
   customerEmail String
