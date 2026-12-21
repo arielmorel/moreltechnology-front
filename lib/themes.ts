@@ -1,4 +1,10 @@
-export type CatalogTheme = "theme-novus" | "theme-emerald" | "theme-midnight" | "theme-crimson" | "theme-amber";
+export type CatalogTheme =
+  | "theme-novus"
+  | "theme-emerald"
+  | "theme-midnight"
+  | "theme-crimson"
+  | "theme-amber"
+  | "theme-navidad";
 
 export interface ThemeColors {
   primary: string;
@@ -132,7 +138,35 @@ export const themeConfigs: Record<CatalogTheme, ThemeConfig> = {
       textSecondary: "#d8b06a",
     },
   },
+  "theme-navidad": {
+    name: "Navidad",
+    colors: {
+      primary: "#c8102e",
+      primaryHover: "#9f0d25",
+      primaryLight: "#fee2e2",
+      accent: "#15803d",
+      background: "#fff8f6",
+      card: "#ffffff",
+      border: "#f1c5c5",
+      text: "#3b0a0a",
+      textSecondary: "#7a4a4a",
+    },
+    dark: {
+      background: "#0c1a13",
+      card: "#14281d",
+      border: "#1f4a31",
+      text: "#f8fafc",
+      textSecondary: "#a7c4b0",
+    },
+  },
 };
+
+/** Themes that turn on the falling-snow effect in the public catalog. */
+export const SNOW_THEMES: CatalogTheme[] = ["theme-navidad"];
+
+export function isCatalogTheme(value: string): value is CatalogTheme {
+  return value in themeConfigs;
+}
 
 export function getThemeColors(theme: CatalogTheme, isDark: boolean): ThemeColors {
   const config = themeConfigs[theme];

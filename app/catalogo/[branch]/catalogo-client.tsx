@@ -28,7 +28,8 @@ import { ProductFilters } from "@/components/product-filters";
 import { branches } from "@/lib/data";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CatalogTheme, getThemeColors } from "@/lib/themes";
+import { CatalogTheme, SNOW_THEMES, getThemeColors, isCatalogTheme } from "@/lib/themes";
+import { Snowfall } from "@/components/snowfall";
 import { motion, type Variants } from "framer-motion";
 import { useTheme } from "next-themes";
 import { trackSearch } from "@/lib/analytics/events";
@@ -155,7 +156,8 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
     const loadTheme = async () => {
       try {
         const theme = await getSettingWithDefault("appearance.theme", "theme-novus");
-        setCurrentTheme(theme as CatalogTheme);
+        // Ignore unknown values so a stale/typo'd setting can't break the page.
+        if (isCatalogTheme(theme)) setCurrentTheme(theme);
       } catch {
         // Use default theme
       }
@@ -412,6 +414,7 @@ export default function CatalogoBranchClient({ branch: initialBranch, initialPro
         )
       }}
     >
+      {SNOW_THEMES.includes(currentTheme) && <Snowfall />}
       <motion.div
         className="w-full px-4 md:px-6 lg:px-8 xl:px-10"
         variants={containerVariants}
