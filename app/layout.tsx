@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { SiteChrome } from "@/components/site-chrome";
 import { ClientProviders } from "@/components/client-providers";
 import { GtmScript, GtmNoscript } from "@/components/analytics/gtm-script";
 import { GtmPageView } from "@/components/analytics/gtm-page-view";
@@ -79,11 +80,15 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <Navbar />
+          <SiteChrome>
+            <Navbar />
+          </SiteChrome>
           <main className="flex-1 flex flex-col pt-0">
             {children}
           </main>
-          <Footer />
+          <SiteChrome>
+            <Footer />
+          </SiteChrome>
           <ClientProviders />
         </ThemeProvider>
       </body>
