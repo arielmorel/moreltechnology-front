@@ -22,7 +22,9 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import {
   getAdminStockNotifications,
   updateStockNotificationStatus,
+  type NotificationProduct,
 } from "@/app/actions/admin-stock-notifications";
+import { productUrl } from "@/lib/utils";
 
 type Notification = {
   id: string;
@@ -64,6 +66,24 @@ const statusConfig: Record<
   },
 };
 
+const SITE_URL = "https://moreltechnologyrd.com";
+
+/** Opens the admin's mail client with a ready-to-send "it's back in stock" message. */
+function buildMailto(
+  notification: Pick<Notification, "customerName" | "customerEmail">,
+  product: NotificationProduct | undefined
+): string {
+  const name = notification.customerName?.trim() || "";
+  const productName = product?.name ?? "el producto que solicitaste";
+  const link = product ? `\n\nPuedes verlo aquí: ${SITE_URL}${productUrl(product.slug)}` : "";
+  const subject = `${productName} ya está disponible - Morel Technology`;
+  const body =
+    `Hola${name ? ` ${name}` : ""},\n\n` +
+    `Te escribimos porque ${productName} volvió a estar disponible.${link}\n\n` +
+    `Si te interesa, responde a este correo o escríbenos por WhatsApp.\n\nMorel Technology`;
+  return `mailto:${notification.customerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function NotificationStatusBadge({ status }: { status: StockNotificationStatus }) {
   const config = statusConfig[status];
   return (
@@ -77,6 +97,7 @@ function NotificationStatusBadge({ status }: { status: StockNotificationStatus }
 
 export default function AdminNotificationsPage() {
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
+  const [products, setProducts] = React.useState<Record<string, NotificationProduct>>({});
   const [isLoading, setIsLoading] = React.useState(true);
   const [activeFilter, setActiveFilter] = React.useState<"ALL" | StockNotificationStatus>("ALL");
   const [counts, setCounts] = React.useState({
@@ -101,6 +122,7 @@ export default function AdminNotificationsPage() {
       const status = filter === "ALL" ? undefined : filter;
       const data = await getAdminStockNotifications(status);
       setNotifications(data.notifications as Notification[]);
+      setProducts(data.products);
       setCounts({
         total: data.total,
         pending: data.pendingCount,
@@ -256,20 +278,41 @@ export default function AdminNotificationsPage() {
                     </div>
 
                     {/* Product */}
-                    <div className="flex items-center gap-2">
-                      <Package className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium">
-                        Producto #{notification.productId}
-                      </span>
-                      <a
-                        href={`/productos/${notification.productId}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary hover:underline"
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
+                    {(() => {
+                      const product = products[notification.productId];
+                      return (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Package className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          {product ? (
+                            <>
+                              <a
+                                href={productUrl(product.slug)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-sm font-medium hover:text-primary hover:underline"
+                              >
+                                {product.name}
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                              {product.quantity > 0 ? (
+                                <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                                  Ya disponible ({product.quantity})
+                                </span>
+                              ) : (
+                                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-900/30 dark:text-gray-400">
+                                  Agotado
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">
+                              Producto #{notification.productId}{" "}
+                              <span className="text-xs">(no encontrado en el catálogo)</span>
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Meta */}
                     <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -299,6 +342,18 @@ export default function AdminNotificationsPage() {
                   {/* Actions */}
                   {notification.status === "PENDING" && (
                     <div className="flex gap-2 sm:flex-col">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        render={
+                          <a
+                            href={buildMailto(notification, products[notification.productId])}
+                          />
+                        }
+                      >
+                        <Mail className="h-4 w-4" />
+                        <span className="ml-1 hidden sm:inline">Escribir al cliente</span>
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"
