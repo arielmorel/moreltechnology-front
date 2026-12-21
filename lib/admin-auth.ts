@@ -1,36 +1,24 @@
 import { cookies } from "next/headers";
-import crypto from "crypto";
+import { NextResponse } from "next/server";
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_DURATION_MS,
+  createSession,
+  decodeSession,
+  encodeSession,
+  isValidAccessCode,
+  type AdminSession,
+} from "@/lib/admin-session";
 
-const SESSION_COOKIE_NAME = "admin_session";
-const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
-
-export interface AdminSession {
-  token: string;
-  createdAt: number;
-  expiresAt: number;
-}
-
-export function createSessionToken(): string {
-  return crypto.randomBytes(32).toString("hex");
-}
-
-export function createSession(): AdminSession {
-  const token = createSessionToken();
-  const now = Date.now();
-  return {
-    token,
-    createdAt: now,
-    expiresAt: now + SESSION_DURATION_MS,
-  };
-}
+export type { AdminSession };
+export { createSession };
 
 export async function setSessionCookie(session: AdminSession): Promise<void> {
   const cookieStore = await cookies();
-  const isProduction = process.env.NODE_ENV === "production";
 
-  cookieStore.set(SESSION_COOKIE_NAME, JSON.stringify(session), {
+  cookieStore.set(SESSION_COOKIE_NAME, encodeSession(session), {
     httpOnly: true,
-    secure: isProduction,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_DURATION_MS / 1000,
@@ -39,21 +27,9 @@ export async function setSessionCookie(session: AdminSession): Promise<void> {
 
 export async function getSession(): Promise<AdminSession | null> {
   const cookieStore = await cookies();
-  const sessionData = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  if (!sessionData) return null;
-
-  try {
-    const session: AdminSession = JSON.parse(sessionData);
-    if (Date.now() > session.expiresAt) {
-      await deleteSession();
-      return null;
-    }
-    return session;
-  } catch {
-    await deleteSession();
-    return null;
-  }
+  // Server Components can't modify cookies; an invalid/expired cookie is
+  // simply treated as "not logged in" (the proxy redirects to the login).
+  return decodeSession(cookieStore.get(SESSION_COOKIE_NAME)?.value);
 }
 
 export async function deleteSession(): Promise<void> {
@@ -62,12 +38,21 @@ export async function deleteSession(): Promise<void> {
 }
 
 export async function isAuthenticated(): Promise<boolean> {
-  const session = await getSession();
-  return session !== null;
+  return (await getSession()) !== null;
+}
+
+/**
+ * For API route handlers: returns a 401 response when there is no valid admin
+ * session, or null when the request may proceed.
+ *
+ *   const denied = await requireAdmin();
+ *   if (denied) return denied;
+ */
+export async function requireAdmin(): Promise<NextResponse | null> {
+  if (await isAuthenticated()) return null;
+  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 
 export function validateAccessCode(code: string): boolean {
-  const validCode = process.env.ADMIN_ACCESS_CODE;
-  if (!validCode) return false;
-  return code === validCode;
+  return isValidAccessCode(code);
 }

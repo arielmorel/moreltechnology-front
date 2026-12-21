@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE_NAME, decodeSession } from "@/lib/admin-session";
 
-const SESSION_COOKIE_NAME = "admin_session";
 const ADMIN_LOGIN_PATH = "/admin";
 
 function isAdminRoute(pathname: string): boolean {
@@ -11,23 +11,6 @@ function isLoginPage(pathname: string): boolean {
   return pathname === ADMIN_LOGIN_PATH || pathname === ADMIN_LOGIN_PATH + "/";
 }
 
-function hasValidSession(cookieHeader: string | undefined): boolean {
-  if (!cookieHeader) return false;
-
-  const sessionCookie = cookieHeader
-    .split("; ")
-    .find((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`));
-
-  if (!sessionCookie) return false;
-
-  try {
-    const value = decodeURIComponent(sessionCookie.split("=").slice(1).join("="));
-    const session = JSON.parse(value);
-    return typeof session === "object" && session !== null && "token" in session && "expiresAt" in session && Date.now() < session.expiresAt;
-  } catch {
-    return false;
-  }
-}
 
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
@@ -36,8 +19,8 @@ export function proxy(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  const cookieHeader = request.headers.get("cookie") || undefined;
-  const authenticated = hasValidSession(cookieHeader);
+  const authenticated =
+    decodeSession(request.cookies.get(SESSION_COOKIE_NAME)?.value) !== null;
 
   if (!authenticated && !isLoginPage(pathname)) {
     const loginUrl = new URL(ADMIN_LOGIN_PATH, request.url);
