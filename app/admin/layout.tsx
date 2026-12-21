@@ -1,18 +1,15 @@
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
-import { AdminHeader } from "@/components/admin/admin-header";
+import type { Metadata } from "next";
+import { AdminShell } from "@/components/admin/admin-shell";
+
+export const metadata: Metadata = {
+  title: "Admin | Morel Technology",
+  robots: { index: false, follow: false },
+};
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="flex min-h-screen bg-muted/30">
-      <AdminSidebar />
-      <div className="flex flex-1 flex-col min-w-0">
-        <AdminHeader />
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
-      </div>
-    </div>
-  );
+  return <AdminShell>{children}</AdminShell>;
 }

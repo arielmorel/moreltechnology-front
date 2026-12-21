@@ -43,3 +43,7 @@ next-env.d.ts
 
 # claude code (local)
 .claude/
+
+# local debug logs
+debug.log
+**/debug.log

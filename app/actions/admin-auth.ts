@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import {
   createSession,
   setSessionCookie,
@@ -15,7 +16,13 @@ interface AuthResult {
 }
 
 export async function adminLogin(code: string): Promise<AuthResult> {
-  const rateLimitKey = "admin-login";
+  // Per-client key so one person's failed attempts don't lock everyone out.
+  const requestHeaders = await headers();
+  const ip =
+    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    requestHeaders.get("x-real-ip") ||
+    "unknown";
+  const rateLimitKey = `admin-login:${ip}`;
   const rateLimit = checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000);
 
   if (!rateLimit.success) {
@@ -31,7 +38,14 @@ export async function adminLogin(code: string): Promise<AuthResult> {
   }
 
   if (!validateAccessCode(code)) {
-    return { success: false, message: "Código incorrecto." };
+    const left = rateLimit.remaining;
+    return {
+      success: false,
+      message:
+        left > 0
+          ? `Código incorrecto. Te quedan ${left} intento${left > 1 ? "s" : ""}.`
+          : "Código incorrecto. Último intento agotado, espera 15 minutos.",
+    };
   }
 
   const session = createSession();

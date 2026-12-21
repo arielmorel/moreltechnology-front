@@ -5,8 +5,9 @@ import { getSettingWithDefault, saveSetting } from "@/lib/api";
 import { Palette, Check, Loader2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { isCatalogTheme, type CatalogTheme } from "@/lib/themes";
 
-export type CatalogTheme = "theme-novus" | "theme-emerald" | "theme-midnight" | "theme-crimson" | "theme-amber";
+export type { CatalogTheme };
 
 const themes = [
   {
@@ -39,6 +40,12 @@ const themes = [
     description: "Cálido, enérgico y acogedor.",
     colors: ["#f59e0b", "#b45309", "#fcd34d"],
   },
+  {
+    id: "theme-navidad" as CatalogTheme,
+    name: "Navidad 🎄",
+    description: "Rojo y verde festivo, con nieve cayendo en el catálogo.",
+    colors: ["#c8102e", "#15803d", "#fde68a"],
+  },
 ];
 
 const themeRingColors: Record<CatalogTheme, string> = {
@@ -47,6 +54,7 @@ const themeRingColors: Record<CatalogTheme, string> = {
   "theme-midnight": "ring-indigo-500",
   "theme-crimson": "ring-rose-500",
   "theme-amber": "ring-amber-500",
+  "theme-navidad": "ring-red-600",
 };
 
 const themeBorderColors: Record<CatalogTheme, string> = {
@@ -55,6 +63,7 @@ const themeBorderColors: Record<CatalogTheme, string> = {
   "theme-midnight": "border-indigo-200",
   "theme-crimson": "border-rose-200",
   "theme-amber": "border-amber-200",
+  "theme-navidad": "border-red-200",
 };
 
 const themeBgColors: Record<CatalogTheme, string> = {
@@ -63,6 +72,7 @@ const themeBgColors: Record<CatalogTheme, string> = {
   "theme-midnight": "bg-indigo-50",
   "theme-crimson": "bg-rose-50",
   "theme-amber": "bg-amber-50",
+  "theme-navidad": "bg-red-50",
 };
 
 const themeCheckColors: Record<CatalogTheme, string> = {
@@ -71,6 +81,7 @@ const themeCheckColors: Record<CatalogTheme, string> = {
   "theme-midnight": "text-indigo-600",
   "theme-crimson": "text-rose-600",
   "theme-amber": "text-amber-600",
+  "theme-navidad": "text-red-600",
 };
 
 export function CatalogSettings() {
@@ -82,7 +93,7 @@ export function CatalogSettings() {
     setIsLoading(true);
     try {
       const value = await getSettingWithDefault("appearance.theme", "theme-novus");
-      setSelectedTheme(value as CatalogTheme);
+      if (isCatalogTheme(value)) setSelectedTheme(value);
     } catch (error) {
       console.error("Error loading catalog theme:", error);
     } finally {
@@ -133,7 +144,7 @@ export function CatalogSettings() {
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
           {themes.map((theme) => (
             <button
               key={theme.id}
