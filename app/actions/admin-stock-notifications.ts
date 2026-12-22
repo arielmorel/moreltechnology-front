@@ -2,20 +2,22 @@
 
 import { prisma } from "@/lib/db";
 import { isAuthenticated } from "@/lib/admin-auth";
-import { getProductById } from "@/lib/api";
+import { sendBackInStock } from "@/lib/stock-alerts/notify";
+import { productKey, resolveAlertProduct } from "@/lib/stock-alerts/product";
 import { StockNotificationStatus } from "@prisma/client";
 
 type NotificationWithCounts = {
   notifications: Array<{
     id: string;
     productId: string;
+    branch: string | null;
     customerName: string | null;
     customerEmail: string;
     status: StockNotificationStatus;
     notifiedAt: Date | null;
     createdAt: Date;
   }>;
-  /** Live product data keyed by productId; missing key = product not found in the catalog. */
+  /** Live product data keyed by productKey(productId, branch); missing key = product not found in the catalog. */
   products: Record<string, NotificationProduct>;
   total: number;
   pendingCount: number;
@@ -27,18 +29,19 @@ type NotificationWithCounts = {
 export type NotificationProduct = {
   name: string;
   slug: string;
+  branch: string | null;
   quantity: number;
 };
 
-/** Looks up each distinct product once (we only store the id with the request). */
-async function resolveProducts(ids: string[]): Promise<Record<string, NotificationProduct>> {
-  const unique = [...new Set(ids)].slice(0, 100);
+/** Looks up each distinct (product, branch) once; we only store the product id with the request. */
+async function resolveProducts(
+  items: Array<{ productId: string; branch: string | null }>
+): Promise<Record<string, NotificationProduct>> {
+  const unique = [...new Map(items.map((i) => [productKey(i.productId, i.branch), i])).entries()].slice(0, 100);
   const entries = await Promise.all(
-    unique.map(async (id) => {
-      const product = await getProductById(id).catch(() => null);
-      return product
-        ? ([id, { name: product.name, slug: product.slug, quantity: product.quantity ?? 0 }] as const)
-        : null;
+    unique.map(async ([key, item]) => {
+      const product = await resolveAlertProduct(item.productId, item.branch);
+      return product ? ([key, { name: product.name, slug: product.slug, branch: product.branch ?? null, quantity: product.quantity }] as const) : null;
     })
   );
   return Object.fromEntries(entries.filter((e): e is NonNullable<typeof e> => e !== null));
@@ -69,7 +72,7 @@ export async function getAdminStockNotifications(
       prisma.stockNotification.count({ where: { status: "FAILED" } }),
     ]);
 
-  const products = await resolveProducts(notifications.map((n) => n.productId));
+  const products = await resolveProducts(notifications);
 
   return {
     notifications,
@@ -99,12 +102,16 @@ export async function updateStockNotificationStatus(
       return { success: false, message: "Notificación no encontrada" };
     }
 
+    // "Notified" means the customer really got the email: publish it (this also
+    // sets the status) and report why when it cannot be sent.
+    if (newStatus === "NOTIFIED") {
+      const sent = await sendBackInStock(notification);
+      return { success: sent.ok, message: sent.message };
+    }
+
     await prisma.stockNotification.update({
       where: { id },
-      data: {
-        status: newStatus,
-        ...(newStatus === "NOTIFIED" ? { notifiedAt: new Date() } : {}),
-      },
+      data: { status: newStatus },
     });
 
     return { success: true, message: "Estado actualizado correctamente" };
