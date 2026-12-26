@@ -151,7 +151,10 @@ export function Footer() {
         </div>
 
         <div className="border-t mt-6 md:mt-12 pt-4 md:pt-8 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-4 text-xs md:text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} MorelTechnology.</p>
+          <p>
+            © {new Date().getFullYear()} MorelTechnology.
+            {process.env.NEXT_PUBLIC_APP_VERSION && <span className="ml-2 opacity-70">v{process.env.NEXT_PUBLIC_APP_VERSION}</span>}
+          </p>
           <div className="flex flex-wrap justify-center gap-3 md:gap-4">
             <Link href="/politicas" className="hover:text-foreground transition-colors">Políticas</Link>
             <Link href="/politicas/envios" className="hover:text-foreground transition-colors">Envíos</Link>
