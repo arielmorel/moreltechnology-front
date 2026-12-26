@@ -27,12 +27,12 @@ COPY --from=builder /app/content ./content
 COPY --from=builder /app/prisma ./prisma
 
 ENV NODE_ENV=production
-ENV PORT=3333
+ENV PORT=3000
 
-EXPOSE 3333
+EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3333 || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3000 || exit 1
 
 # Sin pnpm en runtime: pnpm 11 ejecuta un `pnpm install` automático
 # (verifyDepsBeforeRun) al correr comandos y falla al no tener pnpm-workspace.yaml.
