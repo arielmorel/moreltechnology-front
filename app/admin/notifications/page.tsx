@@ -25,10 +25,13 @@ import {
   type NotificationProduct,
 } from "@/app/actions/admin-stock-notifications";
 import { productUrl } from "@/lib/utils";
+import { productKey } from "@/lib/stock-alerts/product";
+import { toast } from "sonner";
 
 type Notification = {
   id: string;
   productId: string;
+  branch: string | null;
   customerName: string | null;
   customerEmail: string;
   status: StockNotificationStatus;
@@ -150,7 +153,10 @@ export default function AdminNotificationsPage() {
     setActionLoading(confirmDialog.notificationId);
     try {
       const result = await updateStockNotificationStatus(confirmDialog.notificationId, confirmDialog.action);
-      if (result.success) {
+      if (!result.success) {
+        toast.error(result.message);
+      } else {
+        toast.success(result.message);
         setNotifications((prev) =>
           prev.map((n) =>
             n.id === confirmDialog.notificationId
@@ -180,6 +186,7 @@ export default function AdminNotificationsPage() {
       }
     } catch (error) {
       console.error("Error updating notification:", error);
+      toast.error("No se pudo completar la acción. Intenta de nuevo.");
     } finally {
       setActionLoading(null);
       setConfirmDialog((prev) => ({ ...prev, open: false }));
@@ -279,7 +286,7 @@ export default function AdminNotificationsPage() {
 
                     {/* Product */}
                     {(() => {
-                      const product = products[notification.productId];
+                      const product = products[productKey(notification.productId, notification.branch)];
                       return (
                         <div className="flex flex-wrap items-center gap-2">
                           <Package className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -347,7 +354,7 @@ export default function AdminNotificationsPage() {
                         variant="outline"
                         render={
                           <a
-                            href={buildMailto(notification, products[notification.productId])}
+                            href={buildMailto(notification, products[productKey(notification.productId, notification.branch)])}
                           />
                         }
                       >
@@ -368,7 +375,7 @@ export default function AdminNotificationsPage() {
                         ) : (
                           <CheckCircle2 className="h-4 w-4" />
                         )}
-                        <span className="ml-1 hidden sm:inline">Marcar notificado</span>
+                        <span className="ml-1 hidden sm:inline">Enviar aviso</span>
                       </Button>
                       <Button
                         size="sm"
@@ -401,16 +408,16 @@ export default function AdminNotificationsPage() {
         onOpenChange={(open) => setConfirmDialog((prev) => ({ ...prev, open }))}
         title={
           confirmDialog.action === "NOTIFIED"
-            ? "Marcar como notificado"
+            ? "Enviar aviso de disponibilidad"
             : "Cancelar notificación"
         }
         description={
           confirmDialog.action === "NOTIFIED"
-            ? `¿Marcar la notificación de ${confirmDialog.customerName} como enviada?`
+            ? `Se enviará un correo a ${confirmDialog.customerName} avisando que el producto ya está disponible.`
             : `¿Cancelar la notificación de ${confirmDialog.customerName}?`
         }
         confirmLabel={
-          confirmDialog.action === "NOTIFIED" ? "Notificar" : "Cancelar"
+          confirmDialog.action === "NOTIFIED" ? "Enviar aviso" : "Cancelar"
         }
         variant={confirmDialog.action === "CANCELLED" ? "destructive" : "default"}
         onConfirm={confirmAction}

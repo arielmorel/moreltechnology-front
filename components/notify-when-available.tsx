@@ -18,11 +18,13 @@ import { subscribeToStockNotification } from "@/app/actions/stock-notifications"
 interface NotifyWhenAvailableProps {
   productId: string;
   productName?: string;
+  branch?: string;
 }
 
 export function NotifyWhenAvailable({
   productId,
   productName,
+  branch,
 }: NotifyWhenAvailableProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -47,7 +49,8 @@ export function NotifyWhenAvailable({
       const response = await subscribeToStockNotification(
         productId,
         name.trim() || undefined,
-        email.trim()
+        email.trim(),
+        branch
       );
       setResult(response);
     } finally {

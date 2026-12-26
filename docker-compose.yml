@@ -28,7 +28,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-moreltech}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moreltech2026}
     ports:
-      - '5434:5432'
+      - '127.0.0.1:5434:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
