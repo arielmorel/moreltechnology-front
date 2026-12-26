@@ -11,6 +11,10 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 
+# La pasa NovusDeploy al construir; vacía en otros casos y entonces el sitio no la muestra.
+ARG APP_VERSION
+ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
+
 RUN pnpm run build
 
 
